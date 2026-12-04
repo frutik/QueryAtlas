@@ -62,7 +62,7 @@ module QueryAtlas
       return redirect_to(new_sample_path, alert: 'That upload has expired. Upload the file again.') unless @blob&.key&.start_with?(BLOB_PREFIX)
 
       @settings = settings
-      text = @blob.download.force_encoding(Encoding::UTF_8)
+      text = @blob.download.dup.force_encoding(Encoding::UTF_8) # frozen when the blob lives in SQLite
       @columns = (CSV.parse_line(text.lines.first.to_s, col_sep: col_sep_for(@blob)) || []).compact
       use_file_columns
       @population = Population.new(text, source, col_sep: col_sep_for(@blob))

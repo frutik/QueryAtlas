@@ -39,6 +39,17 @@ class QueryAtlasSamplesTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/case/#{kase.id}"
   end
 
+  # Quepid keeps uploads in its database, and on SQLite the download comes back frozen.
+  test 'samples an upload whose download is frozen' do
+    download = ActiveStorage::Blob.instance_method(:download)
+    ActiveStorage::Blob.define_method(:download) { |&block| download.bind_call(self, &block).freeze }
+    get upload_queries
+    assert_response :success
+    assert_select '#candidates tbody tr', minimum: 1
+  ensure
+    ActiveStorage::Blob.define_method(:download, download)
+  end
+
   test 'falls back to the file\'s columns when a recipe names others' do
     location = upload_queries.sub('query_col=query', 'query_col=term').sub('freq_col=frequency', 'freq_col=popularity')
 
