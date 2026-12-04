@@ -1,0 +1,45 @@
+<%= page_header 'Query Atlas' %>
+
+<%= render 'intro' %>
+
+<div class="card" style="max-width: 48rem;">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    1 · Query source
+    <%= render 'example_data' %>
+  </div>
+  <div class="card-body">
+    <%= form_with url: samples_path, multipart: true, data: { turbo: false } do |f| %>
+      <fieldset class="mb-3">
+        <legend class="visually-hidden">Where the queries come from</legend>
+        <div class="form-check">
+          <%= radio_button_tag :source, 'file', true, class: 'form-check-input' %>
+          <%= label_tag :source_file, 'Upload a query log', class: 'form-check-label' %>
+        </div>
+        <div class="form-check">
+          <%= radio_button_tag :source, 'ubi', false, class: 'form-check-input', disabled: true, aria: { describedby: 'ubiHelp' } %>
+          <%= label_tag :source_ubi, class: 'form-check-label text-muted' do %>
+            Connect to a UBI source <span class="badge text-bg-secondary">Coming soon</span>
+          <% end %>
+          <div class="form-text" id="ubiHelp">
+            Read queries and their frequencies straight from User Behavior Insights (UBI) data collected by your search engine, instead of a file.
+          </div>
+        </div>
+      </fieldset>
+      <div class="mb-3">
+        <%= f.label :file, 'CSV or TSV file with a query column (and optionally a frequency column)', class: 'form-label' %>
+        <%= f.file_field :file, accept: '.csv,.tsv,text/csv,text/tab-separated-values', class: 'form-control', required: true %>
+        <div class="form-text">
+          Without a frequency column every row counts as one search. Up to 50 MB; the file is kept for a day.
+        </div>
+      </div>
+      <div class="mb-3">
+        <%= f.label :recipe, 'Saved recipe (optional)', class: 'form-label' %>
+        <%= f.file_field :recipe, accept: '.json,application/json', class: 'form-control' %>
+        <div class="form-text">A recipe saved from the QueryAtlas app restores its settings.</div>
+      </div>
+      <%= f.submit 'Upload', class: 'btn btn-primary' %>
+    <% end %>
+  </div>
+</div>
+
+<%= yield :query_atlas_modals %>

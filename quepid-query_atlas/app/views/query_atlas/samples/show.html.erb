@@ -1,0 +1,290 @@
+<% s = @settings %>
+<%= page_header "Query Atlas — #{@blob.filename}" do %>
+  <div class="btn-toolbar mb-2 mb-md-0 gap-2">
+    <%= link_to 'Upload another file', new_sample_path, class: 'btn btn-sm btn-outline-secondary' %>
+  </div>
+<% end %>
+
+<%= render 'intro' %>
+
+<% @column_notes&.each do |note| %>
+  <div class="alert alert-warning" role="alert"><%= note %></div>
+<% end %>
+<% if @error %>
+  <div class="alert alert-danger" role="alert"><%= @error %></div>
+<% end %>
+
+<div class="row g-4">
+  <div class="col-lg-4 col-xxl-3">
+    <% shares = ->(key) { @strata ? @strata[:strata].to_h { |x| [ x[:stratum], (x[key] * 100).round ] } : {} } %>
+    <%= form_with url: sample_path(params[:id]), method: :get,
+                  data: { turbo: false, controller: 'query-atlas--settings', action: 'input->query-atlas--settings#sync change->query-atlas--settings#sync',
+                          query_atlas__settings_traffic_shares_value: shares.(:traffic_share).to_json,
+                          query_atlas__settings_query_shares_value: shares.(:query_share).to_json } do |f| %>
+      <div class="card mb-3">
+        <div class="card-header">1 · Columns</div>
+        <div class="card-body">
+          <%= f.label :query_col, 'Query column', class: 'form-label' %>
+          <%= f.select :query_col, @columns, { selected: s[:query_col] }, class: 'form-select form-select-sm mb-2' %>
+          <%= f.label :freq_col, 'Frequency column', class: 'form-label' %>
+          <%= f.select :freq_col, [ [ 'None: one row = one search', '' ] ] + @columns, { selected: s[:freq_col] }, class: 'form-select form-select-sm mb-2' %>
+          <div class="form-check">
+            <%= hidden_field_tag :exclude_junk, '0', id: nil %>
+            <%= check_box_tag :exclude_junk, '1', '1' == s[:exclude_junk].to_s, class: 'form-check-input' %>
+            <%= label_tag :exclude_junk, 'Exclude single-character queries', class: 'form-check-label' %>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          2 · Head / torso / tail
+          <%= link_to 'https://frutik.github.io/awesome-search/Concepts/Query-Sampling#per-tier-handling-not-just-sampling', target: '_blank', rel: 'noopener', class: 'small text-decoration-none' do %><i class="bi bi-book" aria-hidden="true"></i> Learn more<% end %>
+        </div>
+        <div class="card-body">
+          <p class="small text-muted">
+            Sort queries from most to least searched and add up their searches. The head is the few queries
+            that produce the first slice of all searches, the torso the next slice, the tail everything else.
+          </p>
+          <% { cut_head: [ 'Head = first of traffic', 5, 90 ], cut_torso: [ 'Torso = up to of traffic', 10, 99 ] }.each do |key, (label, min, max)| %>
+            <div class="d-flex justify-content-between">
+              <%= f.label key, label, class: 'form-label small mb-0' %>
+              <strong class="small" data-query-atlas--settings-target="value" data-for="<%= key %>"><%= s[key] %>%</strong>
+            </div>
+            <%= f.range_field key, value: s[key], min: min, max: max, class: 'form-range', data: { query_atlas__settings_target: key.to_s.camelize(:lower) } %>
+          <% end %>
+          <div class="d-flex gap-2 mt-1">
+            <% [ [ 'Thirds', 33, 67 ], [ '50 / 80', 50, 80 ], [ '80 / 95', 80, 95 ] ].each do |label, head, torso| %>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="query-atlas--settings#cuts"
+                      data-query-atlas--settings-head-param="<%= head %>" data-query-atlas--settings-torso-param="<%= torso %>"><%= label %></button>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          3 · Sampling
+          <%= link_to 'https://frutik.github.io/awesome-search/Concepts/Query-Sampling#sampling-methods', target: '_blank', rel: 'noopener', class: 'small text-decoration-none' do %><i class="bi bi-book" aria-hidden="true"></i> Learn more<% end %>
+        </div>
+        <div class="card-body">
+          <% { 'stratified' => 'Stratified (head / torso / tail quotas)', 'pps' => 'Probability-proportional-to-size (traffic-weighted)',
+               'uniform' => 'Uniform random over unique queries', 'topn' => 'Top N most frequent' }.each do |value, label| %>
+            <div class="form-check">
+              <%= radio_button_tag :method, value, s[:method] == value, class: 'form-check-input' %>
+              <%= label_tag "method_#{value}", label, class: 'form-check-label' %>
+            </div>
+          <% end %>
+
+          <div class="d-flex justify-content-between mt-2">
+            <%= f.label :size, 'Sample size', class: 'form-label small mb-0' %>
+            <strong class="small" data-query-atlas--settings-target="value" data-for="size"><%= s[:size] %></strong>
+          </div>
+          <%= f.range_field :size, value: s[:size], min: 10, max: 2000, step: 10, class: 'form-range', data: { query_atlas__settings_target: 'size' } %>
+
+          <div data-query-atlas--settings-target="allocation">
+            <% { alloc_head: 'Head allocation', alloc_torso: 'Torso allocation' }.each do |key, label| %>
+              <div class="d-flex justify-content-between">
+                <%= f.label key, label, class: 'form-label small mb-0' %>
+                <strong class="small" data-query-atlas--settings-target="value" data-for="<%= key %>"><%= s[key] %>%</strong>
+              </div>
+              <%= f.range_field key, value: s[key], min: 0, max: 100, class: 'form-range', data: { query_atlas__settings_target: key.to_s.camelize(:lower) } %>
+            <% end %>
+            <div class="d-flex justify-content-between">
+              <span class="form-label small mb-0">Tail allocation</span>
+              <strong class="small" data-query-atlas--settings-target="value" data-for="alloc_tail"><%= s[:alloc_tail] %>%</strong>
+            </div>
+            <%= f.hidden_field :alloc_tail, value: s[:alloc_tail], data: { query_atlas__settings_target: 'allocTail' } %>
+            <div class="d-flex flex-wrap gap-2 mt-1">
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="query-atlas--settings#equal">Equal</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="query-atlas--settings#likeTraffic">Like traffic</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="query-atlas--settings#likeQueries">Like unique queries</button>
+            </div>
+          </div>
+
+          <div class="row g-2 mt-2">
+            <div class="col-6"><%= f.label :seed, 'Random seed', class: 'form-label small' %><%= f.number_field :seed, value: s[:seed], class: 'form-control form-control-sm' %></div>
+            <div class="col-6"><%= f.label :docs, 'Docs judged per query', class: 'form-label small' %><%= f.number_field :docs, value: s[:docs], min: 1, class: 'form-control form-control-sm' %></div>
+          </div>
+        </div>
+      </div>
+      <%= f.submit 'Apply', name: nil, class: 'btn btn-primary w-100' %>
+      <div class="form-text" data-query-atlas--settings-target="dirty" hidden>Settings changed. Press Apply to update the results.</div>
+    <% end %>
+  </div>
+
+  <div class="col-lg-8 col-xxl-9">
+    <% if @sample %>
+      <% info = @population.info %>
+      <% strata = @strata[:strata].index_by { |x| x[:stratum] } %>
+      <% proposed = @sample[:rows].select { |r| r[:proposed] } %>
+      <% by_stratum = @sample[:rows].group_by { |r| r[:stratum] } %>
+      <% covered = proposed.sum { |r| r[:frequency] } %>
+
+      <section class="border rounded-3 p-3 mb-4 bg-body-tertiary" id="analysis" aria-labelledby="analysisTitle">
+        <h2 class="h5 mb-1" id="analysisTitle"><i class="bi bi-bar-chart" aria-hidden="true"></i> Your traffic</h2>
+        <p class="small text-muted mb-3">Analysis of the uploaded query log: how its searches split into head, torso and tail.</p>
+
+      <div class="card mb-3">
+        <div class="card-body d-flex flex-wrap gap-5">
+          <% [ [ 'Unique queries', number_with_delimiter(info[:unique_queries]) ], [ 'Total searches', number_with_delimiter(info[:total_frequency]) ] ].each do |label, value| %>
+            <div><div class="small text-muted"><%= label %></div><div class="fs-3 fw-bold"><%= value %></div></div>
+          <% end %>
+          <% if info[:junk_queries].positive? %>
+            <div><div class="small text-muted">Excluded / found single-character queries</div>
+              <div class="fs-6 fw-bold"><%= info[:junk_excluded] ? 'excluded' : 'kept' %> <%= number_with_delimiter(info[:junk_queries]) %></div></div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header">What head, torso and tail mean here</div>
+        <div class="card-body">
+          <p>
+            Rank all <strong><%= number_with_delimiter(info[:unique_queries]) %></strong> distinct queries from most to least searched.
+            The <strong style="color:<%= stratum_color('head') %>">head</strong> is the short list at the top that produces the first ~<%= s[:cut_head] %>% of all searches,
+            the <strong style="color:<%= stratum_color('torso') %>">torso</strong> produces the next ~<%= s[:cut_torso] - s[:cut_head] %>%,
+            and the <strong style="color:<%= stratum_color('tail') %>">tail</strong> is the long list of rare queries that produces the remaining ~<%= 100 - s[:cut_torso] %>%.
+          </p>
+          <div class="row g-3" id="tiers">
+            <% QueryAtlas::Population::STRATA.each do |stratum| %>
+              <% x = strata[stratum] %>
+              <% examples = (by_stratum[stratum] || []).select { |r| r[:proposed] }.first(3).pluck(:query) %>
+              <div class="col-md-4">
+                <div class="card h-100" style="border-top:4px solid <%= stratum_color(stratum) %>">
+                  <div class="card-body">
+                    <h5 class="card-title" style="color:<%= stratum_color(stratum) %>"><%= stratum.capitalize %></h5>
+                    <p class="small text-muted"><%= QueryAtlas::SamplesHelper::STRATUM_TEXT[stratum] %></p>
+                    <div class="fs-4 fw-bold"><%= number_with_delimiter(x[:queries]) %> queries</div>
+                    <div class="small text-muted">each searched <strong><%= frequency_range(x) %></strong> times</div>
+                    <div class="small text-muted"><strong><%= share_percent(x[:query_share]) %></strong> of distinct queries · <strong><%= share_percent(x[:traffic_share]) %></strong> of all searches</div>
+                    <% if examples.any? %>
+                      <div class="small bg-body-tertiary rounded p-2 mt-2">e.g. <%= examples.join(' · ') %></div>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+          <p class="small text-muted mt-3 mb-0">
+            Why it matters: a sample that mirrors traffic is mostly head queries, so it hides regressions on the long tail;
+            a balanced sample checks all three but over-represents the tail compared with real traffic. Pick the mix that matches what you want to measure.
+          </p>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header">Distribution preview</div>
+        <div class="card-body">
+          <div class="small mb-2">
+            <% QueryAtlas::Population::STRATA.each do |stratum| %>
+              <span class="me-2"><i class="bi bi-square-fill" style="color:<%= stratum_color(stratum) %>"></i> <%= stratum.capitalize %></span>
+            <% end %>
+          </div>
+          <%= strata_bar 'Unique query population', strata.transform_values { |x| x[:query_share] } %>
+          <%= strata_bar 'Production traffic', strata.transform_values { |x| x[:traffic_share] } %>
+          <%= strata_bar 'Proposed sample (queries)', QueryAtlas::Population::STRATA.index_with { |st| proposed.empty? ? 0 : proposed.count { |r| r[:stratum] == st }.fdiv(proposed.size) } %>
+
+          <table class="table table-sm mt-3 mb-1" id="strata">
+            <thead><tr><th>Stratum</th><th>Frequency range</th><th class="text-end">Queries</th><th class="text-end">% queries</th><th class="text-end">% traffic</th><th class="text-end">Proposed</th></tr></thead>
+            <tbody>
+              <% QueryAtlas::Population::STRATA.each do |stratum| %>
+                <% x = strata[stratum] %>
+                <tr>
+                  <td><%= stratum_badge stratum %></td>
+                  <td><%= x[:queries].zero? ? 'empty' : "#{number_with_delimiter(x[:freq_min])} – #{number_with_delimiter(x[:freq_max])}" %></td>
+                  <td class="text-end"><%= number_with_delimiter(x[:queries]) %></td>
+                  <td class="text-end"><%= share_percent(x[:query_share]) %></td>
+                  <td class="text-end"><%= share_percent(x[:traffic_share]) %></td>
+                  <td class="text-end"><%= number_with_delimiter(proposed.count { |r| r[:stratum] == stratum }) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+
+        </div>
+      </div>
+
+      </section>
+
+      <section class="border rounded-3 p-3 bg-body-tertiary" id="sample" aria-labelledby="sampleTitle">
+        <h2 class="h5 mb-1" id="sampleTitle"><i class="bi bi-list-check" aria-hidden="true"></i> Your sample</h2>
+        <p class="small text-muted mb-3">The queries drawn with the settings on the left, to store in a new case for search quality evaluation.</p>
+        <% @sample[:notes].each do |note| %>
+          <div class="alert alert-info py-1 px-2 mb-3 small"><%= note %></div>
+        <% end %>
+
+      <div class="card mb-3">
+        <div class="card-body d-flex flex-wrap gap-5">
+          <% [ [ 'Proposed queries', number_with_delimiter(proposed.size) ],
+               [ 'Reserves', number_with_delimiter(@sample[:rows].size - proposed.size) ],
+               [ 'Annotation budget', "#{number_with_delimiter(proposed.size * s[:docs])} judgments" ],
+               [ 'Traffic covered', "#{number_with_delimiter(covered)} searches (#{share_percent(covered.fdiv(info[:total_frequency]))})" ] ].each do |label, value| %>
+            <div><div class="small text-muted"><%= label %></div><div class="fs-3 fw-bold"><%= value %></div></div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="card" data-controller="query-atlas--candidates">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span>Candidates</span>
+          <div class="btn-group btn-group-sm" role="group" aria-label="Show stratum">
+            <% ([ 'all' ] + QueryAtlas::Population::STRATA).each do |tab| %>
+              <% rows = tab == 'all' ? @sample[:rows] : (by_stratum[tab] || []) %>
+              <% n = rows.count { |r| r[:proposed] } %>
+              <button type="button" class="btn btn-outline-dark <%= 'active' if tab == 'all' %>" data-query-atlas--candidates-target="tab"
+                      data-action="query-atlas--candidates#filter" data-query-atlas--candidates-stratum-param="<%= tab %>">
+                <%= tab.capitalize %> · <strong><%= number_with_delimiter(n) %></strong><% if rows.size > n %> <span class="opacity-75">+ <%= number_with_delimiter(rows.size - n) %> reserve</span><% end %>
+              </button>
+            <% end %>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="small text-muted mb-2">
+            Grey rows are reserves: if you reject a proposed query, take the next reserve of the same stratum (by #).
+            Sorted by frequency; click a column header to sort another way (a third click shows the seeded order).
+          </div>
+          <div class="table-responsive" style="max-height: 40rem;">
+            <table class="table table-sm table-hover" id="candidates">
+              <thead class="sticky-top"><tr>
+                <% [ [ '#', nil ], [ 'Query', nil ], [ 'Frequency', 'desc' ], [ 'Stratum', nil ], [ 'Inclusion prob.', 'desc' ], [ 'Status', nil ] ].each do |label, numeric| %>
+                  <th role="button" class="<%= 'text-end' if [ '#', 'Frequency', 'Inclusion prob.' ].include?(label) %>"
+                      data-action="click->query-atlas--candidates#order" data-numeric="<%= numeric %>"><%= label %><span><%= ' ▼' if label == 'Frequency' %></span></th>
+                <% end %>
+              </tr></thead>
+              <tbody data-query-atlas--candidates-target="body">
+                <% @sample[:rows].each_with_index.sort_by { |r, i| [ -r[:frequency], i ] }.each do |r, i| %>
+                  <tr data-stratum="<%= r[:stratum] %>" data-seed="<%= i %>" style="<%= 'opacity:.5' unless r[:proposed] %>">
+                    <td class="text-end" data-sort="<%= r[:rank] %>"><%= r[:rank] %></td>
+                    <td data-sort="<%= r[:query] %>"><%= r[:query] %></td>
+                    <td class="text-end" data-sort="<%= r[:frequency] %>"><%= number_with_delimiter(r[:frequency]) %></td>
+                    <td data-sort="<%= QueryAtlas::Population::STRATA.index(r[:stratum]) %>"><%= stratum_badge r[:stratum], muted: !r[:proposed] %></td>
+                    <td class="text-end" data-sort="<%= r[:inclusion_probability] || -1 %>"><%= r[:inclusion_probability] ? number_with_precision(r[:inclusion_probability], precision: 3, significant: true) : '–' %></td>
+                    <td data-sort="<%= r[:proposed] ? 0 : 1 %>"><%= r[:proposed] ? 'proposed' : 'reserve' %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header">Use the sample</div>
+        <div class="card-body">
+          <%= form_with url: sample_case_path(params[:id]), data: { turbo: false }, class: 'row g-2 align-items-end' do |f| %>
+            <% s.each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
+            <div class="col-md-8">
+              <%= f.label :case_name, 'New case name', class: 'form-label' %>
+              <%= f.text_field :case_name, value: "#{@blob.filename.base} sample", class: 'form-control form-control-sm' %>
+            </div>
+            <div class="col-md-4">
+              <%= f.submit "Create case with #{proposed.size} queries", class: 'btn btn-sm btn-primary w-100' %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      </section>
+    <% end %>
+  </div>
+</div>

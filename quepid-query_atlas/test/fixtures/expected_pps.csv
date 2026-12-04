@@ -1,0 +1,81 @@
+query,frequency,stratum,rank,proposed,inclusion_probability,n_words
+kids red 5,10000,head,1,True,1.0,3
+table cable book red 11,4545,torso,2,True,1.0,5
+pen kids table cable 3,16666,head,3,True,1.0,5
+lamp 8,6250,torso,4,True,1.0,2
+case shoes 1,50000,head,5,True,1.0,3
+laptop 4,12500,head,6,True,1.0,2
+red jacket red 10,5000,torso,7,True,1.0,4
+table book red 6,8333,head,8,True,1.0,4
+winter 12,4166,torso,9,True,1.0,2
+red red 9,5555,torso,10,True,1.0,3
+charger laptop kids 2,25000,head,11,True,1.0,4
+pen charger phone laptop 7,7142,head,12,True,1.0,5
+chair phone phone pen 15,3333,torso,13,True,0.8314830984158663,5
+laptop desk case shoes 1099,45,tail,14,True,0.0112261444430585,5
+blue 1052,47,tail,15,True,0.011725084196083323,2
+charger laptop 197,253,torso,16,True,0.06311587875764002,3
+book phone cable kids 2139,23,tail,17,True,0.005737807159785456,5
+jacket 424,117,tail,18,True,0.029187975551952103,2
+table jacket chair jacket 95,526,torso,19,True,0.13122115504552825,5
+winter phone red 34,1470,torso,20,True,0.36672071847324433,4
+charger table laptop desk 335,149,torso,21,True,0.03717101160034926,5
+book red phone red 67,746,torso,22,True,0.1861045278782587,5
+jacket laptop usb 18,2777,torso,23,True,0.6927778470749657,4
+usb case 273,183,torso,24,True,0.04565298740177123,3
+pen laptop book table 1299,38,tail,25,True,0.009479855307471623,5
+book 20,2500,torso,26,True,0.6236746912810278,2
+kids pen table usb 287,174,torso,27,True,0.04340775851315953,5
+usb 264,189,torso,28,True,0.0471498066608457,2
+usb laptop phone shoes 787,63,tail,29,True,0.0157166022202819,5
+book kids 45,1111,torso,30,True,0.27716103280528875,3
+cable charger 2657,18,tail,31,True,0.0044904577772234,3
+usb book kids 2330,21,tail,32,True,0.005238867406760633,4
+case desk 1857,26,tail,33,True,0.006486216789322689,3
+winter cable 21,2380,torso,34,True,0.5937383060995385,3
+winter table blue kids 23,2173,torso,35,True,0.5420980416614694,5
+winter chair 37,1351,torso,36,True,0.3370338031682674,3
+winter usb charger desk 59,847,torso,37,True,0.21130098540601222,5
+blue desk 77,649,torso,38,True,0.16190594985655482,3
+lamp case table book 715,69,tail,39,True,0.017213421479356367,5
+shoes jacket charger blue 51,980,torso,40,True,0.2444804789821629,5
+chair pen charger 38,1315,torso,41,True,0.3280528876138206,4
+cable charger 213,234,torso,42,True,0.05837595110390421,3
+pen 48,1041,torso,43,True,0.25969814144942,2
+laptop winter 2745,18,tail,44,True,0.0044904577772234,3
+kids winter shoes 1874,26,tail,45,True,0.006486216789322689,4
+table 36,1388,torso,46,True,0.34626418859922664,2
+winter shoes usb cable 767,65,tail,47,True,0.016215541973306723,5
+usb jacket usb 50,1000,torso,48,True,0.24946987651241112,4
+winter 236,211,torso,49,True,0.05263814394411875,2
+kids 96,520,torso,50,True,0.1297243357864538,2
+jacket charger chair 262,190,torso,51,True,0.047399276537358113,4
+desk 1396,35,tail,52,True,0.00873144567793439,2
+kids shoes 381,131,tail,53,True,0.03268055382312586,3
+usb desk 161,310,torso,54,True,0.07733566171884745,3
+kids jacket phone 14,3571,torso,55,True,0.8908569290258201,4
+jacket red table winter 39,1282,torso,56,True,0.3198203816889111,5
+laptop 28,1785,torso,57,True,0.44530372957465386,2
+charger 436,114,tail,58,True,0.028439565922414867,2
+phone laptop jacket chair 523,95,tail,59,True,0.023699638268679057,5
+desk laptop lamp winter 19,2631,torso,60,True,0.6563552451041537,5
+shoes cable chair 1014,49,tail,61,True,0.012224023949108145,4
+winter 1160,43,tail,62,True,0.010727204690033678,2
+usb pen blue 2942,16,tail,63,True,0.003991518024198578,4
+red case kids 1582,31,tail,64,True,0.007733566171884745,4
+blue lamp book red 943,53,tail,65,True,0.01322190345515779,5
+cable 100,500,torso,66,True,0.12473493825620556,2
+usb pen winter 70,714,torso,67,True,0.17812149182986153,4
+table shoes charger jacket 147,340,torso,68,True,0.08481975801421979,5
+usb chair jacket 26,1923,torso,69,True,0.4797305725333666,4
+book chair pen chair 1595,31,tail,70,True,0.007733566171884745,5
+phone 24,2083,torso,71,True,0.5196457527753524,2
+red 700,71,tail,72,True,0.01771236123238119,2
+desk charger phone 206,242,torso,73,True,0.060371710116003494,4
+usb book 369,135,tail,74,True,0.0336784333291755,3
+desk desk kids 22,2272,torso,75,True,0.5667955594361981,4
+pen 364,137,tail,76,True,0.03417737308220033,2
+phone pen 13,3846,torso,77,True,0.9594611450667332,3
+red table 237,210,torso,78,True,0.05238867406760633,3
+pen usb 2929,17,tail,79,True,0.004240987900710989,3
+shoes 1700,29,tail,80,True,0.0072346264188599225,2

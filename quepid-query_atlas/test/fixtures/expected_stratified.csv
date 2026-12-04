@@ -1,0 +1,108 @@
+query,frequency,stratum,rank,proposed,inclusion_probability,n_words
+pen kids table cable 3,16666,head,1,True,1.0,5
+charger laptop kids 2,25000,head,2,True,1.0,4
+table book red 6,8333,head,3,True,1.0,4
+pen charger phone laptop 7,7142,head,4,True,1.0,5
+case shoes 1,50000,head,5,True,1.0,3
+laptop 4,12500,head,6,True,1.0,2
+kids red 5,10000,head,7,True,1.0,3
+charger 132,378,torso,1,True,0.05934718100890208,2
+usb case red 298,167,torso,2,True,0.05934718100890208,4
+usb charger 169,295,torso,3,True,0.05934718100890208,3
+usb shoes phone kids 175,285,torso,4,True,0.05934718100890208,5
+table 32,1562,torso,5,True,0.05934718100890208,2
+usb 264,189,torso,6,True,0.05934718100890208,2
+charger lamp 101,495,torso,7,True,0.05934718100890208,3
+case charger 309,161,torso,8,True,0.05934718100890208,3
+phone 312,160,torso,9,True,0.05934718100890208,2
+kids red 89,561,torso,10,True,0.05934718100890208,3
+pen red 329,151,torso,11,True,0.05934718100890208,3
+pen winter 233,214,torso,12,True,0.05934718100890208,3
+jacket 204,245,torso,13,True,0.05934718100890208,2
+kids charger 265,188,torso,14,True,0.05934718100890208,3
+lamp table shoes 130,384,torso,15,True,0.05934718100890208,4
+cable 84,595,torso,16,True,0.05934718100890208,2
+lamp winter pen 178,280,torso,17,True,0.05934718100890208,4
+shoes phone 145,344,torso,18,True,0.05934718100890208,3
+winter jacket cable 338,147,torso,19,True,0.05934718100890208,4
+winter charger shoes 330,151,torso,20,True,0.05934718100890208,4
+red jacket red 10,5000,torso,21,False,0.05934718100890208,4
+usb winter blue table 83,602,torso,22,False,0.05934718100890208,5
+phone table phone 286,174,torso,23,False,0.05934718100890208,4
+kids 308,162,torso,24,False,0.05934718100890208,2
+desk blue 141,354,torso,25,False,0.05934718100890208,3
+kids usb pen winter 247,202,torso,26,False,0.05934718100890208,5
+usb winter 177,282,torso,27,False,0.05934718100890208,3
+case pen charger 246,203,torso,28,False,0.05934718100890208,4
+cable usb desk case 211,236,torso,29,False,0.05934718100890208,5
+laptop 336,148,torso,30,False,0.05934718100890208,2
+cable book cable 86,581,torso,31,False,0.05934718100890208,4
+charger shoes case 198,252,torso,32,False,0.05934718100890208,4
+winter 272,183,torso,33,False,0.05934718100890208,2
+usb case 273,183,torso,34,False,0.05934718100890208,3
+case 172,290,torso,35,False,0.05934718100890208,2
+desk shoes 57,877,torso,36,False,0.05934718100890208,3
+winter usb usb 154,324,torso,37,False,0.05934718100890208,4
+usb winter 185,270,torso,38,False,0.05934718100890208,3
+usb usb charger 58,862,torso,39,False,0.05934718100890208,4
+blue charger laptop 306,163,torso,40,False,0.05934718100890208,4
+cable shoes table 430,116,tail,1,True,0.011290929619872036,4
+desk 844,59,tail,2,True,0.011290929619872036,2
+blue jacket lamp lamp 755,66,tail,3,True,0.011290929619872036,5
+phone desk shoes 1210,41,tail,4,True,0.011290929619872036,4
+jacket pen shoes 1610,31,tail,5,True,0.011290929619872036,4
+pen jacket chair book 1263,39,tail,6,True,0.011290929619872036,5
+jacket table 2537,19,tail,7,True,0.011290929619872036,3
+shoes red 1769,28,tail,8,True,0.011290929619872036,3
+charger usb desk 1398,35,tail,9,True,0.011290929619872036,4
+red lamp red case 1787,27,tail,10,True,0.011290929619872036,5
+kids kids winter 2526,19,tail,11,True,0.011290929619872036,4
+charger charger usb shoes 579,86,tail,12,True,0.011290929619872036,5
+charger lamp 1925,25,tail,13,True,0.011290929619872036,3
+shoes desk phone 1798,27,tail,14,True,0.011290929619872036,4
+table blue usb 2198,22,tail,15,True,0.011290929619872036,4
+kids 376,132,tail,16,True,0.011290929619872036,2
+shoes red 1285,38,tail,17,True,0.011290929619872036,3
+desk charger case charger 1451,34,tail,18,True,0.011290929619872036,5
+winter 1544,32,tail,19,True,0.011290929619872036,2
+usb 1604,31,tail,20,True,0.011290929619872036,2
+usb book kids 2330,21,tail,21,True,0.011290929619872036,4
+table desk red 1182,42,tail,22,True,0.011290929619872036,4
+phone 1068,46,tail,23,True,0.011290929619872036,2
+shoes lamp table cable 951,52,tail,24,True,0.011290929619872036,5
+lamp desk usb blue 2979,16,tail,25,True,0.011290929619872036,5
+laptop usb winter blue 1531,32,tail,26,True,0.011290929619872036,5
+winter cable 1489,33,tail,27,True,0.011290929619872036,3
+usb desk book winter 1871,26,tail,28,True,0.011290929619872036,5
+pen jacket 1665,30,tail,29,True,0.011290929619872036,3
+book phone 2109,23,tail,30,True,0.011290929619872036,3
+phone pen case chair 2111,23,tail,31,False,0.011290929619872036,5
+usb 2676,18,tail,32,False,0.011290929619872036,2
+usb blue jacket 2962,16,tail,33,False,0.011290929619872036,4
+chair winter 2425,20,tail,34,False,0.011290929619872036,3
+red 2804,17,tail,35,False,0.011290929619872036,2
+table 1756,28,tail,36,False,0.011290929619872036,2
+kids chair table usb 2899,17,tail,37,False,0.011290929619872036,5
+lamp jacket jacket desk 391,127,tail,38,False,0.011290929619872036,5
+kids case jacket 1102,45,tail,39,False,0.011290929619872036,4
+table desk jacket case 1799,27,tail,40,False,0.011290929619872036,5
+blue phone cable case 2103,23,tail,41,False,0.011290929619872036,5
+usb shoes charger 1122,44,tail,42,False,0.011290929619872036,4
+laptop book chair case 347,144,tail,43,False,0.011290929619872036,5
+chair book table laptop 1479,33,tail,44,False,0.011290929619872036,5
+table lamp 981,50,tail,45,False,0.011290929619872036,3
+lamp 1472,33,tail,46,False,0.011290929619872036,2
+kids charger kids case 1759,28,tail,47,False,0.011290929619872036,5
+table 728,68,tail,48,False,0.011290929619872036,2
+kids 2964,16,tail,49,False,0.011290929619872036,2
+case red chair phone 1407,35,tail,50,False,0.011290929619872036,5
+table charger 621,80,tail,51,False,0.011290929619872036,3
+charger 1460,34,tail,52,False,0.011290929619872036,2
+desk desk case 1390,35,tail,53,False,0.011290929619872036,4
+lamp lamp kids jacket 935,53,tail,54,False,0.011290929619872036,5
+charger blue desk 1866,26,tail,55,False,0.011290929619872036,4
+chair shoes red book 1195,41,tail,56,False,0.011290929619872036,5
+book lamp kids 414,120,tail,57,False,0.011290929619872036,4
+chair charger 441,113,tail,58,False,0.011290929619872036,3
+kids jacket lamp cable 1731,28,tail,59,False,0.011290929619872036,5
+blue desk case 1494,33,tail,60,False,0.011290929619872036,4
