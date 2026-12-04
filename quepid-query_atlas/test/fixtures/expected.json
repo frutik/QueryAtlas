@@ -1,0 +1,35 @@
+{
+  "stratified": {
+    "notes": [
+      "head: asked 10, stratum has only 7; took all."
+    ],
+    "t_head": 7142,
+    "t_torso": 145
+  },
+  "pps": {
+    "notes": [
+      "PPS = systematic \u03c0ps sampling in random order: exact inclusion probabilities \u03c0 = n\u00b7freq/total (capped at 1, taken with certainty). No reserves."
+    ],
+    "t_head": 7142,
+    "t_torso": 145
+  },
+  "uniform": {
+    "notes": [],
+    "t_head": 7142,
+    "t_torso": 145
+  },
+  "topn": {
+    "notes": [
+      "Top N is deterministic, not a probability sample: no inclusion probabilities."
+    ],
+    "t_head": 7142,
+    "t_torso": 145
+  },
+  "info": {
+    "unique_queries": 3001,
+    "total_frequency": 427735,
+    "junk_queries": 1,
+    "junk_frequency": 7,
+    "junk_excluded": true
+  }
+}

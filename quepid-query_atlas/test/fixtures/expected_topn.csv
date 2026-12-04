@@ -1,0 +1,16 @@
+query,frequency,stratum,rank,proposed,inclusion_probability,n_words
+case shoes 1,50000,head,1,True,,3
+charger laptop kids 2,25000,head,2,True,,4
+pen kids table cable 3,16666,head,3,True,,5
+laptop 4,12500,head,4,True,,2
+kids red 5,10000,head,5,True,,3
+table book red 6,8333,head,6,True,,4
+pen charger phone laptop 7,7142,head,7,True,,5
+lamp 8,6250,torso,8,True,,2
+red red 9,5555,torso,9,True,,3
+red jacket red 10,5000,torso,10,True,,4
+table cable book red 11,4545,torso,11,True,,5
+winter 12,4166,torso,12,True,,2
+phone pen 13,3846,torso,13,True,,3
+kids jacket phone 14,3571,torso,14,True,,4
+chair phone phone pen 15,3333,torso,15,True,,5

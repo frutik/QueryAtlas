@@ -1,0 +1,37 @@
+<a href="#" class="small text-decoration-none" data-bs-toggle="modal" data-bs-target="#exampleDataModal"><i class="bi bi-download" aria-hidden="true"></i> Sample data</a>
+
+<% content_for :query_atlas_modals do %>
+  <% body = capture do %>
+          <p>
+            A ready-made query set from the QueryAtlas app: <strong>2,000 real Amazon US search queries</strong>,
+            about a third each from the head, torso and tail of search traffic, plus 2,000 reserves.
+            Upload the CSV here to try Query Atlas, with the recipe to restore the settings that produced it.
+          </p>
+          <p>
+            The source is <a href="https://huggingface.co/datasets/amazon/AmazonQAC" target="_blank" rel="noopener">AmazonQAC</a>,
+            a public dataset of US Amazon search logs from September 2023, published by Amazon, reduced to one row per
+            unique search term with its <code>popularity</code> (how often it was searched): <strong>39.6M unique queries</strong>.
+            Two filters were applied before sampling:
+          </p>
+          <ul>
+            <li><strong>Single-character queries</strong> (28) were removed. They're abandoned typing, not searches.</li>
+            <li><strong>Adult queries</strong> (27,360, 0.07% of searches) were removed with a keyword list.</li>
+          </ul>
+          <div class="list-group">
+            <% [ [ 'queryset-stratified-2000-seed42.csv', 'The query set: 2,000 proposed queries + 2,000 reserves (4,000 rows)' ],
+                 [ 'queryset-stratified-2000-seed42.recipe.json', 'The exact settings that produced the CSV' ],
+                 [ 'LICENSE-DATA.txt', 'Licence of the data (CDLA-Permissive-2.0): keep it with any copy of the CSV' ] ].each do |file, text| %>
+              <%= link_to example_path(file), class: 'list-group-item list-group-item-action', download: file do %>
+                <i class="bi bi-download" aria-hidden="true"></i> <code><%= file %></code>
+                <div class="small text-muted"><%= text %></div>
+              <% end %>
+            <% end %>
+          </div>
+          <p class="small text-muted mt-3 mb-0">
+            AmazonQAC: Everaert et al., <em>AmazonQAC: A Large-Scale, Naturalistic Query Autocomplete Dataset</em>,
+            EMNLP 2024 Industry Track. QueryAtlas is independent and not endorsed by Amazon.
+          </p>
+  <% end %>
+  <%= render 'shared/modal_shell', id: 'exampleDataModal', title: 'Sample data', dialog_class: 'modal-lg modal-dialog-scrollable',
+                                   body: body, cancel_label: 'Close' %>
+<% end %>
