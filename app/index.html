@@ -72,6 +72,7 @@
         <div><label for="fcol">Frequency column</label><select id="fcol"></select></div>
       </div>
       <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input id="junk" type="checkbox" checked> Exclude single-character queries</label>
+      <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input id="adult" type="checkbox" checked> Exclude adult queries (keyword list)</label>
       <div style="margin-top:10px"><button id="load" class="primary">Load population</button></div>
     </div>
     <label for="recipeFile" style="margin-top:14px">…or open a saved recipe</label>
@@ -192,7 +193,7 @@ async function post(route, body) {
 function status(msg, err) { $("status").textContent = msg || ""; $("status").className = "status" + (err ? " error" : ""); }
 
 function source() {
-  return {path: $("path").value.trim(), query_col: $("qcol").value, freq_col: $("fcol").value || null, exclude_junk: $("junk").checked};
+  return {path: $("path").value.trim(), query_col: $("qcol").value, freq_col: $("fcol").value || null, exclude_junk: $("junk").checked, exclude_adult: $("adult").checked};
 }
 function recipe() {
   const m = document.querySelector("input[name=method]:checked").value;
@@ -281,7 +282,8 @@ function render(r) {
     ["Unique queries", fmt(info.unique_queries)], ["Total searches", fmt(info.total_frequency)],
     ["Proposed queries", fmt(prop.length)], ["Annotation budget", fmt(prop.length * (+$("docs").value || 0)) + " judgments"],
   ].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join("") +
-    (info.junk_queries ? `<div class="kpi"><small>Excluded / found single-character queries</small><b style="font-size:16px">${info.junk_excluded ? "excluded" : "kept"} ${fmt(info.junk_queries)}</b></div>` : "");
+    (info.junk_queries ? `<div class="kpi"><small>Single-character queries</small><b style="font-size:16px">${info.junk_excluded ? "excluded" : "kept"} ${fmt(info.junk_queries)}</b></div>` : "") +
+    (info.adult_queries ? `<div class="kpi"><small>Adult queries</small><b style="font-size:16px">${info.adult_excluded ? "excluded" : "kept"} ${fmt(info.adult_queries)}</b></div>` : "");
 
   $("bars").innerHTML =
     bar("Unique query population", Object.fromEntries(STRATA.map(s => [s, st[s].query_share]))) +
@@ -381,7 +383,7 @@ $("recipeFile").onchange = async ev => {
   const f = ev.target.files[0]; if (!f) return;
   try {
     const r = JSON.parse(await f.text());
-    $("path").value = r.source.path; $("junk").checked = r.source.exclude_junk !== false;
+    $("path").value = r.source.path; $("junk").checked = r.source.exclude_junk !== false; $("adult").checked = r.source.exclude_adult === true;
     const c = await post("/api/inspect", {path: r.source.path});
     fillCols(c.columns, r.source.query_col, r.source.freq_col || "");
     $("cutHead").value = Math.round(r.strata.cut_head * 100); $("cutTorso").value = Math.round(r.strata.cut_torso * 100);

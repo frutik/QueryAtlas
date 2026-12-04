@@ -281,7 +281,33 @@ Interface additions requested along the way:
 - sortable columns, for display only (the CSV keeps the seeded order so reserves stay fair);
 - a collapsed "What is a recipe?" explainer.
 
-## Open after this step
+## 2026-12-04 · 12. Demo example and the adult-query filter
 
-- Review the candidate list; decide on judging torso/tail (LLM judge vs. human).
-- Traffic-weighted (PPS) case for the production benchmark, with inclusion probabilities.
+`example/` holds a 2,000-query stratified set (cuts 33/67, allocation 0.33/0.33/0.34, seed 42)
+for demos, with a README covering the data, columns, recipe and licences. It also has the
+CDLA-Permissive-2.0 text, because that licence requires the text to travel with shared data
+(§2.1).
+
+**Adult filter.** The user asked for adult content to be filtered out. It's an eligibility rule
+applied *before* stratification, like the single-character rule, so strata and inclusion
+probabilities stay correct. It is not a post-hoc deletion from the sample. It is a recipe
+option, `source.exclude_adult`. The default is off, so older recipes (`cases/`) reproduce
+byte for byte; the app's checkbox defaults to on.
+
+Building the keyword list on the full population:
+- **AmazonQAC already removed the explicit words.** `sex`, `porn`, `sexy`, `penis`,
+  `sex toy` and `cock ring` match **0** terms. What remains are product names: dildo (1.2k
+  terms), vibrator (1.8k), BDSM, bondage, butt plug, fleshlight, strap-on, condoms (4.2k),
+  lingerie (14k).
+- **Ambiguous words cause false positives and are only used in phrases.** Most queries with
+  `nude` (nude heels, nude lipstick), `naked` (naked juice), `kinky` (kinky curly wig),
+  `lube` (bike chain lube), `fetish` (Milani "fruit fetish" lip oil) and `orgasm` (NARS
+  "orgasm" blush) are harmless. Each is matched only inside adult phrases such as "anal lube",
+  "edible lube" or "fetish wear".
+- Result: **27,360 terms, 0.07% of traffic**. A random sample of 60 matches was about 95%
+  correct. Wrong catches include "frequency vibrator", "rubber helmet condom" and "silicone
+  lube automotive". It's a keyword list, not a classifier, and is marked as such in the code.
+- The first version missed "lube edible", which a scan of the example set found. That led to
+  adding the lubricant phrasings. Ordinary underwear (bras, thongs, panties) is kept on
+  purpose.
+
