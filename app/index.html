@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QueryAtlas · Build a query set</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --head:#2f6fd1; --torso:#14857f; --tail:#bf7f1f; --ink:#1b2430; --muted:#5c6878; --line:#dde3ea; --bg:#f5f7fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:18px 28px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
+  header h1 { margin:0; font-size:20px; } header span { color:var(--muted); }
+  main { display:grid; grid-template-columns: 380px 1fr; gap:20px; padding:20px 28px; align-items:start; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  input[type=text], input[type=number], select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font:inherit; background:#fff; }
+  input[type=range] { width:100%; }
+  .row { display:flex; gap:8px; align-items:center; } .row > * { flex:1; }
+  .val { font-weight:600; float:right; color:var(--ink); }
+  button { padding:7px 12px; border:1px solid #c5ced9; background:#fff; border-radius:6px; font:inherit; cursor:pointer; }
+  button.primary { background:var(--head); color:#fff; border-color:var(--head); }
+  button:disabled { opacity:.5; cursor:default; }
+  .methods label { display:flex; gap:8px; align-items:center; color:var(--ink); font-size:14px; margin:6px 0; cursor:pointer; }
+  .presets { display:flex; gap:6px; margin-top:6px; } .presets button { font-size:12px; padding:3px 8px; }
+  .kpis { display:flex; gap:28px; flex-wrap:wrap; } .kpi small { display:block; color:var(--muted); font-size:12px; } .kpi b { font-size:24px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--muted); font-weight:600; font-size:12px; border-bottom:1px solid var(--line); padding:6px 8px; }
+  td { padding:5px 8px; border-bottom:1px solid #eef1f5; } td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.reserve td { color:#9aa4b1; }
+  .chip { display:inline-block; padding:1px 8px; border-radius:10px; color:#fff; font-size:11px; }
+  .bar { display:flex; height:22px; border-radius:5px; overflow:hidden; margin:3px 0 10px; background:#eef1f5; }
+  .bar div { color:#fff; font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; }
+  .legend { display:flex; gap:14px; font-size:12px; margin-bottom:8px; } .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; }
+  .status { color:var(--muted); font-size:12px; min-height:18px; } .error { color:#b3261e; }
+  .notes { background:#fff8e6; border:1px solid #f0dca8; border-radius:6px; padding:8px 10px; font-size:12px; margin-top:10px; }
+  .tabs button { font-size:12px; padding:3px 10px; } .tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .scroll { max-height:520px; overflow:auto; }
+  th.sortable { cursor:pointer; user-select:none; position:sticky; top:0; background:#fff; } th.sortable:hover { color:var(--ink); }
+  [hidden] { display:none !important; }
+  .busy { opacity:.45; transition:opacity .15s; pointer-events:none; }
+  .apply { width:100%; margin-top:16px; padding:10px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .apply.pending { box-shadow:0 0 0 3px rgba(47,111,209,.3); }
+  .spin { width:14px; height:14px; border:2px solid rgba(255,255,255,.45); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .lead { margin:0 0 14px; font-size:15px; }
+  .tiers { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+  .tier { border:1px solid var(--line); border-top:5px solid; border-radius:8px; padding:12px 14px; }
+  .tier h3 { margin:0 0 2px; font-size:17px; } .tier .big { font-size:22px; font-weight:700; margin:6px 0 2px; }
+  .tier p { margin:4px 0; color:var(--muted); font-size:13px; } .tier p b { color:var(--ink); }
+  .tier .ex { font-size:12px; color:var(--ink); background:var(--bg); border-radius:5px; padding:6px 8px; margin-top:8px; }
+  .why { margin:14px 0 0; color:var(--muted); font-size:13px; }
+  details.explain { margin-top:14px; border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; }
+  details.explain summary { cursor:pointer; font-weight:600; color:var(--muted); }
+  details.explain[open] summary { margin-bottom:8px; }
+  details.explain p, details.explain ul { margin:6px 0; } details.explain ul { padding-left:18px; }
+  details.explain code { background:var(--bg); padding:1px 4px; border-radius:3px; font-size:12px; }
+  .hint { font-size:12px; color:var(--muted); margin:-4px 0 6px; }
+</style>
+</head>
+<body>
+<header><h1>QueryAtlas</h1><span>Build a representative query set from a query population</span></header>
+<main>
+<div>
+  <section>
+    <h2>1 · Population</h2>
+    <label for="path">CSV / Parquet file on this machine</label>
+    <div class="row"><input id="path" type="text" placeholder="/path/to/queries.parquet" value="data/qac/population.parquet"><button id="inspect" style="flex:0">Inspect</button></div>
+    <div id="cols" hidden>
+      <div class="row">
+        <div><label for="qcol">Query column</label><select id="qcol"></select></div>
+        <div><label for="fcol">Frequency column</label><select id="fcol"></select></div>
+      </div>
+      <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input id="junk" type="checkbox" checked> Exclude single-character queries</label>
+      <div style="margin-top:10px"><button id="load" class="primary">Load population</button></div>
+    </div>
+    <label for="recipeFile" style="margin-top:14px">…or open a saved recipe</label>
+    <input id="recipeFile" type="file" accept=".json,application/json">
+  </section>
+
+  <section id="cfg" hidden>
+    <h2>2 · Head / torso / tail</h2>
+    <p class="hint">Sort queries from most to least searched and add up their searches. The head is the
+      few queries that produce the first slice of all searches, the torso the next slice, the tail everything else.</p>
+    <label>Head = first <span class="val" id="cutHeadV"></span> of traffic</label>
+    <input id="cutHead" type="range" min="5" max="90" value="33">
+    <label>Torso = up to <span class="val" id="cutTorsoV"></span> of traffic</label>
+    <input id="cutTorso" type="range" min="10" max="99" value="67">
+    <div class="presets"><button data-cuts="33,67">Thirds</button><button data-cuts="50,80">50 / 80</button><button data-cuts="80,95">80 / 95</button></div>
+
+    <h2 style="margin-top:22px">3 · Sampling</h2>
+    <div class="methods">
+      <label><input type="radio" name="method" value="stratified" checked> Stratified (head / torso / tail quotas)</label>
+      <label><input type="radio" name="method" value="pps"> Probability-proportional-to-size (traffic-weighted)</label>
+      <label><input type="radio" name="method" value="uniform"> Uniform random over unique queries</label>
+      <label><input type="radio" name="method" value="topn"> Top N most frequent</label>
+    </div>
+    <label>Sample size <span class="val" id="sizeV"></span></label>
+    <input id="size" type="range" min="10" max="2000" step="10" value="300">
+    <div id="alloc">
+      <label>Head allocation <span class="val" id="aHeadV"></span></label>
+      <input id="aHead" type="range" min="0" max="100" value="33">
+      <label>Torso allocation <span class="val" id="aTorsoV"></span></label>
+      <input id="aTorso" type="range" min="0" max="100" value="33">
+      <label>Tail allocation <span class="val" id="aTailV"></span></label>
+      <div class="presets"><button id="aEqual">Equal</button><button id="aTraffic">Like traffic</button><button id="aQueries">Like unique queries</button></div>
+    </div>
+    <div class="row">
+      <div><label for="seed">Random seed</label><input id="seed" type="number" value="42"></div>
+      <div><label for="docs">Docs judged per query</label><input id="docs" type="number" value="10" min="1"></div>
+    </div>
+    <button id="apply" class="primary apply"><span class="spin" hidden></span><span id="applyLabel">Apply</span></button>
+    <div class="hint" id="applyHint" style="margin-top:6px" hidden>Settings changed. Press Apply to update the results.</div>
+  </section>
+</div>
+
+<div>
+  <section>
+    <div class="kpis" id="kpis"><div class="kpi"><small>Status</small><b style="font-size:16px">Load a population to start</b></div></div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section id="explain" hidden>
+    <h2>What head, torso and tail mean here</h2>
+    <p class="lead" id="explainLead"></p>
+    <div class="tiers" id="tiers"></div>
+    <p class="why">Why it matters: a sample that mirrors traffic is mostly head queries, so it hides
+      regressions on the long tail; a balanced sample checks all three but over-represents the tail
+      compared with real traffic. Pick the mix that matches what you want to measure.</p>
+  </section>
+
+  <section id="preview" hidden>
+    <h2>Distribution preview</h2>
+    <div class="legend"><span><i style="background:var(--head)"></i>Head</span><span><i style="background:var(--torso)"></i>Torso</span><span><i style="background:var(--tail)"></i>Tail</span></div>
+    <div id="bars"></div>
+    <table id="strataTbl"></table>
+    <div id="notes" class="notes" hidden></div>
+    <div class="row" style="margin-top:14px;flex-wrap:wrap">
+      <button id="dlCsv" class="primary">Download CSV</button>
+      <button id="dlRecipe">Download recipe</button>
+      <button id="cpRecipe">Copy recipe</button>
+    </div>
+    <details class="explain">
+      <summary>What is a recipe?</summary>
+      <p>A recipe is a small JSON file that records every setting used to build this query set. The same recipe
+        on the same input file always gives exactly the same queries in the same order.</p>
+      <table>
+        <tr><th>Part</th><th>What it records</th></tr>
+        <tr><td><code>source</code></td><td>Which file, which columns hold the query and its frequency, and whether single-character queries were excluded.</td></tr>
+        <tr><td><code>strata</code></td><td>Where head / torso / tail are cut, as shares of all searches (e.g. 0.333 and 0.667 = thirds).</td></tr>
+        <tr><td><code>sampling</code></td><td>Method, sample size, random seed and the head / torso / tail allocation.</td></tr>
+        <tr><td><code>population</code></td><td>A fingerprint of the input (number of queries, total searches). A re-run on a changed file stops with an error instead of silently giving a different sample.</td></tr>
+      </table>
+      <p><b>What it is for</b></p>
+      <ul>
+        <li><b>Reproduce</b> without the app: <code>python app/core.py recipe.json -o queries.csv</code> gives the identical CSV.</li>
+        <li><b>Reopen</b> in the app: “…or open a saved recipe” on the left restores every setting.</li>
+        <li><b>Share and review</b>: send the recipe instead of the CSV; anyone can see how the queries were chosen and regenerate them.</li>
+        <li><b>Refresh later</b>: keep the settings and point <code>path</code> at a newer query log. Remove the
+          <code>population</code> block on purpose, since the input has changed.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="cands" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Candidates</h2>
+      <div class="tabs" style="flex:0;white-space:nowrap" id="tabs">
+        <button data-f="all" class="on">All</button><button data-f="head">Head</button><button data-f="torso">Torso</button><button data-f="tail">Tail</button>
+      </div>
+    </div>
+    <div class="status">Grey rows are reserves: if you reject a proposed query, take the next reserve of the same stratum (by #). Click a column header to sort the view; the exported CSV keeps the seeded order.</div>
+    <div class="scroll"><table id="candTbl"></table></div>
+  </section>
+</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = {head: "var(--head)", torso: "var(--torso)", tail: "var(--tail)"};
+const STRATA = ["head", "torso", "tail"];
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-US");
+const pct = x => (100 * x).toFixed(x < 0.01 && x > 0 ? 2 : 1) + "%";
+let info = null, last = null, filter = "all";
+
+async function post(route, body) {
+  const r = await fetch(route, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function status(msg, err) { $("status").textContent = msg || ""; $("status").className = "status" + (err ? " error" : ""); }
+
+function source() {
+  return {path: $("path").value.trim(), query_col: $("qcol").value, freq_col: $("fcol").value || null, exclude_junk: $("junk").checked};
+}
+function recipe() {
+  const m = document.querySelector("input[name=method]:checked").value;
+  const a = allocation();
+  const sampling = {method: m, size: +$("size").value, seed: parseInt($("seed").value || "0", 10)};
+  if (m === "stratified") sampling.allocation = {head: a.head / 100, torso: a.torso / 100, tail: a.tail / 100};
+  return {source: source(), strata: {cut_head: +$("cutHead").value / 100, cut_torso: +$("cutTorso").value / 100}, sampling};
+}
+function allocation() {
+  let h = +$("aHead").value, t = +$("aTorso").value;
+  if (h + t > 100) { t = 100 - h; $("aTorso").value = t; }
+  return {head: h, torso: t, tail: 100 - h - t};
+}
+
+function fillCols(cols, q, f) {
+  $("qcol").innerHTML = cols.map(c => `<option${c === q ? " selected" : ""}>${esc(c)}</option>`).join("");
+  $("fcol").innerHTML = `<option value="">— none: count rows —</option>` + cols.map(c => `<option${c === f ? " selected" : ""}>${esc(c)}</option>`).join("");
+  $("cols").hidden = false;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
+
+$("inspect").onclick = async () => {
+  try { status("Reading columns…"); const r = await post("/api/inspect", {path: $("path").value.trim()}); fillCols(r.columns, r.query_col, r.freq_col); status(""); }
+  catch (e) { status(e.message, true); }
+};
+$("load").onclick = () => load();
+$("apply").onclick = () => refresh();
+
+async function load(then) {
+  $("load").disabled = true;
+  try {
+    status("Loading population… (large files take a few seconds)");
+    info = await post("/api/load", source());
+    $("cfg").hidden = false;
+    if (then) then();
+    await refresh();
+  } catch (e) { status(e.message, true); }
+  $("load").disabled = false;
+}
+
+function syncLabels() {
+  let ch = +$("cutHead").value, ct = +$("cutTorso").value;
+  if (ct <= ch) { ct = Math.min(99, ch + 1); $("cutTorso").value = ct; }
+  $("cutHeadV").textContent = ch + "%"; $("cutTorsoV").textContent = ct + "%";
+  $("sizeV").textContent = fmt($("size").value);
+  const a = allocation();
+  $("aHeadV").textContent = a.head + "%"; $("aTorsoV").textContent = a.torso + "%"; $("aTailV").textContent = a.tail + "%";
+  const m = document.querySelector("input[name=method]:checked").value;
+  $("alloc").hidden = m !== "stratified";
+}
+function schedule() { syncLabels(); if (info) { $("apply").classList.add("pending"); $("applyHint").hidden = false; } }
+
+// Results update only on Apply; the button is disabled with a spinner while the request runs.
+let busy = false;
+async function refresh() {
+  if (!info || busy) return;
+  busy = true; setBusy(true);
+  try {
+    const r = await post("/api/sample", recipe());
+    r.rows.forEach((x, i) => x._i = i);
+    last = r; render(r); status("");
+    $("apply").classList.remove("pending"); $("applyHint").hidden = true;
+  } catch (e) { status(e.message, true); }
+  busy = false; setBusy(false);
+}
+function setBusy(on) {
+  document.querySelectorAll("#explain, #preview, #cands").forEach(el => el.classList.toggle("busy", on));
+  $("apply").disabled = on;
+  document.querySelector("#apply .spin").hidden = !on;
+  $("applyLabel").textContent = on ? "Applying…" : "Apply";
+  if (on) status("Updating…");  // success/failure then sets the final message
+}
+
+function bar(title, shares) {
+  return `<div style="font-size:12px;color:var(--muted)">${title}</div><div class="bar">` +
+    STRATA.map(s => shares[s] > 0 ? `<div style="width:${100 * shares[s]}%;background:${COLORS[s]}">${shares[s] >= 0.06 ? pct(shares[s]) : ""}</div>` : "").join("") + "</div>";
+}
+
+function render(r) {
+  const st = Object.fromEntries(r.strata.strata.map(s => [s.stratum, s]));
+  const prop = r.rows.filter(x => x.proposed);
+  const sampleShare = Object.fromEntries(STRATA.map(s => [s, prop.length ? prop.filter(x => x.stratum === s).length / prop.length : 0]));
+  const sampleTraffic = prop.reduce((a, x) => a + x.frequency, 0);
+
+  $("kpis").innerHTML = [
+    ["Unique queries", fmt(info.unique_queries)], ["Total searches", fmt(info.total_frequency)],
+    ["Proposed queries", fmt(prop.length)], ["Annotation budget", fmt(prop.length * (+$("docs").value || 0)) + " judgments"],
+  ].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join("") +
+    (info.junk_queries ? `<div class="kpi"><small>Excluded / found single-character queries</small><b style="font-size:16px">${info.junk_excluded ? "excluded" : "kept"} ${fmt(info.junk_queries)}</b></div>` : "");
+
+  $("bars").innerHTML =
+    bar("Unique query population", Object.fromEntries(STRATA.map(s => [s, st[s].query_share]))) +
+    bar("Production traffic", Object.fromEntries(STRATA.map(s => [s, st[s].traffic_share]))) +
+    bar("Proposed sample (queries)", sampleShare);
+
+  $("strataTbl").innerHTML = `<tr><th>Stratum</th><th>Frequency range</th><th class="n">Queries</th><th class="n">% queries</th><th class="n">% traffic</th><th class="n">Proposed</th></tr>` +
+    STRATA.map(s => `<tr><td><span class="chip" style="background:${COLORS[s]}">${s}</span></td>
+      <td>${st[s].queries ? fmt(st[s].freq_min) + " – " + fmt(st[s].freq_max) : "empty"}</td>
+      <td class="n">${fmt(st[s].queries)}</td><td class="n">${pct(st[s].query_share)}</td><td class="n">${pct(st[s].traffic_share)}</td>
+      <td class="n">${fmt(prop.filter(x => x.stratum === s).length)}</td></tr>`).join("") +
+    `<tr><td colspan="6" style="color:var(--muted);font-size:12px">Sample covers ${fmt(sampleTraffic)} searches (${pct(sampleTraffic / info.total_frequency)} of traffic).</td></tr>`;
+
+  const ch = +$("cutHead").value, ct = +$("cutTorso").value;
+  $("explainLead").innerHTML = `Rank all <b>${fmt(info.unique_queries)}</b> distinct queries from most to least searched. ` +
+    `The <b style="color:var(--head)">head</b> is the short list at the top that produces the first ~${ch}% of all searches, ` +
+    `the <b style="color:var(--torso)">torso</b> produces the next ~${ct - ch}%, and the <b style="color:var(--tail)">tail</b> ` +
+    `is the long list of rare queries that produces the remaining ~${100 - ct}%.`;
+  const desc = {head: "Popular, short, broad searches. Few queries, a lot of traffic each.",
+                torso: "Moderately common, more specific searches.",
+                tail: "Rare, long, very specific searches. Each is searched a few times, but there are millions of them."};
+  $("tiers").innerHTML = STRATA.map(s => {
+    const x = st[s];
+    const ex = r.rows.filter(y => y.stratum === s && y.proposed).slice(0, 3).map(y => esc(y.query));
+    return `<div class="tier" style="border-top-color:${COLORS[s]}">
+      <h3 style="color:${COLORS[s]}">${s[0].toUpperCase() + s.slice(1)}</h3>
+      <p>${desc[s]}</p>
+      <div class="big">${fmt(x.queries)} queries</div>
+      <p>each searched <b>${x.queries ? fmt(x.freq_min) + (x.freq_max !== x.freq_min ? "–" + fmt(x.freq_max) : "") : "–"}</b> times</p>
+      <p><b>${pct(x.query_share)}</b> of distinct queries · <b>${pct(x.traffic_share)}</b> of all searches</p>
+      ${ex.length ? `<div class="ex">e.g. ${ex.join(" · ")}</div>` : ""}
+    </div>`;
+  }).join("");
+  $("explain").hidden = false;
+
+  $("notes").hidden = !r.notes.length; $("notes").innerHTML = r.notes.map(esc).join("<br>");
+  $("preview").hidden = $("cands").hidden = false;
+  renderRows();
+}
+
+function tabLabel(rows) {
+  const p = rows.filter(x => x.proposed).length, r = rows.length - p;
+  return `<b>${fmt(p)}</b>` + (r ? ` <span style="opacity:.7">+ ${fmt(r)} reserve</span>` : "");
+}
+function renderRows() {
+  if (!last) return;
+  document.querySelectorAll("#tabs button").forEach(b => {
+    const f = b.dataset.f, name = f === "all" ? "All" : f[0].toUpperCase() + f.slice(1);
+    b.innerHTML = `${name} · ` + tabLabel(last.rows.filter(x => f === "all" || x.stratum === f));
+  });
+  const rows = last.rows.filter(x => filter === "all" || x.stratum === filter);
+  if (sort.key) {  // display only: export keeps the seeded order
+    const col = COLS.find(c => c.k === sort.key);
+    rows.sort((a, b) => sort.dir * cmp(col.v(a), col.v(b)) || a._i - b._i);
+  }
+  $("candTbl").innerHTML = "<tr>" + COLS.map(c => `<th data-k="${c.k}" class="${c.n ? "n " : ""}sortable" title="Sort by ${c.t || "status"}">${c.t}${
+      sort.key === c.k ? (sort.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>" +
+    rows.map(x => `<tr class="${x.proposed ? "" : "reserve"}"><td class="n">${x.rank}</td><td>${esc(x.query)}</td><td class="n">${fmt(x.frequency)}</td>
+      <td><span class="chip" style="background:${COLORS[x.stratum]};opacity:${x.proposed ? 1 : .45}">${x.stratum}</span></td>
+      <td class="n">${x.inclusion_probability == null ? "–" : x.inclusion_probability.toPrecision(3)}</td><td>${x.proposed ? "proposed" : "reserve"}</td></tr>`).join("");
+}
+// Sortable columns. Click: ascending → descending → back to the seeded order.
+const COLS = [
+  {k: "rank", t: "#", n: true, v: x => x.rank},
+  {k: "query", t: "Query", v: x => x.query},
+  {k: "frequency", t: "Frequency", n: true, v: x => x.frequency},
+  {k: "stratum", t: "Stratum", v: x => STRATA.indexOf(x.stratum)},
+  {k: "pi", t: "Inclusion prob.", n: true, v: x => x.inclusion_probability ?? -1},
+  {k: "status", t: "Status", v: x => x.proposed ? 0 : 1},
+];
+let sort = {key: null, dir: 1};
+const cmp = (a, b) => typeof a === "string" ? a.localeCompare(b) : a - b;
+$("candTbl").onclick = e => {
+  const th = e.target.closest("th[data-k]"); if (!th) return;
+  const k = th.dataset.k;
+  if (sort.key !== k) sort = {key: k, dir: ["frequency", "pi"].includes(k) ? -1 : 1};  // numbers start high→low
+  else if (sort.dir === (["frequency", "pi"].includes(k) ? -1 : 1)) sort.dir *= -1;
+  else sort = {key: null, dir: 1};
+  renderRows();
+};
+
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function stem() { const r = recipe(); return `queryset-${r.sampling.method}-${r.sampling.size}-seed${r.sampling.seed}`; }
+async function exportAll() { return post("/api/export", recipe()); }
+$("dlCsv").onclick = async () => { try { const e = await exportAll(); download(stem() + ".csv", e.csv, "text/csv"); } catch (err) { status(err.message, true); } };
+$("dlRecipe").onclick = async () => { try { const e = await exportAll(); download(stem() + ".recipe.json", JSON.stringify(e.recipe, null, 2), "application/json"); } catch (err) { status(err.message, true); } };
+$("cpRecipe").onclick = async () => {
+  try { const e = await exportAll(); await navigator.clipboard.writeText(JSON.stringify(e.recipe, null, 2)); status("Recipe copied. Reproduce with: python app/core.py recipe.json -o queryset.csv"); }
+  catch (err) { status(err.message, true); }
+};
+
+$("recipeFile").onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const r = JSON.parse(await f.text());
+    $("path").value = r.source.path; $("junk").checked = r.source.exclude_junk !== false;
+    const c = await post("/api/inspect", {path: r.source.path});
+    fillCols(c.columns, r.source.query_col, r.source.freq_col || "");
+    $("cutHead").value = Math.round(r.strata.cut_head * 100); $("cutTorso").value = Math.round(r.strata.cut_torso * 100);
+    document.querySelector(`input[name=method][value=${r.sampling.method}]`).checked = true;
+    $("size").value = r.sampling.size; $("seed").value = r.sampling.seed;
+    if (r.sampling.allocation) { $("aHead").value = Math.round(r.sampling.allocation.head * 100); $("aTorso").value = Math.round(r.sampling.allocation.torso * 100); }
+    syncLabels();
+    await load();
+  } catch (e) { status("Could not open recipe: " + e.message, true); }
+  ev.target.value = "";
+};
+
+document.querySelectorAll("[data-cuts]").forEach(b => b.onclick = () => { const [h, t] = b.dataset.cuts.split(","); $("cutHead").value = h; $("cutTorso").value = t; schedule(); });
+$("aEqual").onclick = () => { $("aHead").value = 33; $("aTorso").value = 33; schedule(); };
+function allocLike(key) {
+  if (!last) return;
+  const st = Object.fromEntries(last.strata.strata.map(s => [s.stratum, s[key]]));
+  $("aHead").value = Math.round(100 * st.head); $("aTorso").value = Math.round(100 * st.torso); schedule();
+}
+$("aTraffic").onclick = () => allocLike("traffic_share");
+$("aQueries").onclick = () => allocLike("query_share");
+$("tabs").onclick = e => { const b = e.target.closest("button"); const f = b && b.dataset.f; if (!f) return; filter = f; document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.f === f)); renderRows(); };
+["cutHead", "cutTorso", "size", "aHead", "aTorso", "seed"].forEach(id => $(id).addEventListener("input", schedule));
+$("docs").addEventListener("input", () => last && render(last));
+document.querySelectorAll("input[name=method]").forEach(r => r.addEventListener("change", schedule));
+syncLabels();
+</script>
+</body>
+</html>

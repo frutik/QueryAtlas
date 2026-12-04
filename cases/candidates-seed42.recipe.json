@@ -1,0 +1,29 @@
+{
+  "source": {
+    "path": "data/qac/population.parquet",
+    "query_col": "term",
+    "freq_col": "popularity",
+    "exclude_junk": true
+  },
+  "strata": {
+    "cut_head": 0.3333333333333333,
+    "cut_torso": 0.6666666666666666
+  },
+  "sampling": {
+    "method": "stratified",
+    "size": 300,
+    "seed": 42,
+    "allocation": {
+      "head": 1,
+      "torso": 1,
+      "tail": 1
+    }
+  },
+  "population": {
+    "unique_queries": 39588946,
+    "total_frequency": 324589292,
+    "junk_queries": 28,
+    "junk_frequency": 68505,
+    "junk_excluded": true
+  }
+}
