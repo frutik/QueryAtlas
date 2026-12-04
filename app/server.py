@@ -28,11 +28,12 @@ def api(route, body):
         state["pop"] = core.Population(con, body)
         return state["pop"].info
     pop = state["pop"]
-    if pop is None:
-        raise ValueError("load a population first")
     if route == "/api/strata":
+        if pop is None:
+            raise ValueError("load a population first")
         return pop.strata(body["cut_head"], body["cut_torso"])
     if route in ("/api/sample", "/api/export"):
+        # The recipe carries its source, so this also works after a server restart with the page still open.
         pop, st, sample = core.run(body, con, pop)
         state["pop"] = pop
         if route == "/api/export":

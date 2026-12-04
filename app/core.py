@@ -4,7 +4,8 @@ A *recipe* (JSON) fully describes a sample; the same recipe always gives the sam
   python app/core.py recipe.json -o case.csv
 
 Recipe:
-  {"source":   {"path": "...", "query_col": "query", "freq_col": "frequency" | null, "exclude_junk": true},
+  {"source":   {"path": "...", "query_col": "query", "freq_col": "frequency" | null, "exclude_junk": true,
+                "exclude_adult": true},   # optional, default false
    "strata":   {"cut_head": 0.3333, "cut_torso": 0.6667},
    "sampling": {"method": "stratified" | "pps" | "uniform" | "topn", "size": 300, "seed": 42,
                 "allocation": {"head": 0.3333, "torso": 0.3333, "tail": 0.3334}},
@@ -29,6 +30,14 @@ METHODS = ("stratified", "pps", "uniform", "topn")
 # Not a search intent: single characters (abandoned typing). Product ids, EANs and model numbers
 # are real searches and stay in.
 JUNK = "length(query) < 2"
+# Adult / sexual-product queries, for demo-safe sets. Matched on the lowercased query.
+# shortcut: keyword list (~95% precise on AmazonQAC, catches e.g. "frequency vibrator" too), not a classifier;
+# swap for a classifier if sets are published widely or the input is not English.
+ADULT = (r"regexp_matches(lower(query), '\b(dildos?|vibrators?|bdsm|bondage|butt ?plugs?|fleshlights?|masturbat\w*"
+         r"|strap ?ons?|erotic\w*|condoms?|lingerie|sex toys?|adult toys?|cock rings?|nipple clamps?"
+         r"|fetish (wear|mask|lingerie|gear|outfit|clothing|toys?)|anal (plugs?|beads|toys?|vibrators?|trainers?|training|lube|sex)"
+         r"|orgasm (gel|cream|oil)|(personal|anal|water based|edible|flavou?red|silicone) lub\w*"
+         r"|lub\w* (edible|flavou?red|for (women|men|couples|sex)))\b')")
 QUERY_GUESS = ("query", "term", "search_term", "final_search_term", "keyword", "q")
 FREQ_GUESS = ("frequency", "popularity", "count", "freq", "searches", "n")
 
@@ -70,12 +79,17 @@ class Population:
         junk = con.sql(f"SELECT count(*), coalesce(sum(freq), 0) FROM pop WHERE {JUNK}").fetchall()[0]
         if source.get("exclude_junk", True):
             con.execute(f"DELETE FROM pop WHERE {JUNK}")
+        adult = con.sql(f"SELECT count(*), coalesce(sum(freq), 0) FROM pop WHERE {ADULT}").fetchall()[0]
+        if source.get("exclude_adult", False):  # default off: older recipes reproduce unchanged
+            con.execute(f"DELETE FROM pop WHERE {ADULT}")
         n, total = con.sql("SELECT count(*), sum(freq) FROM pop").fetchall()[0]
         if not n:
             raise ValueError("no queries left after loading")
         self.info = {"unique_queries": n, "total_frequency": int(total),
                      "junk_queries": junk[0], "junk_frequency": int(junk[1]),
-                     "junk_excluded": bool(source.get("exclude_junk", True))}
+                     "junk_excluded": bool(source.get("exclude_junk", True)),
+                     "adult_queries": adult[0], "adult_frequency": int(adult[1]),
+                     "adult_excluded": bool(source.get("exclude_adult", False))}
         # One row per frequency value with cumulative traffic share from the top: all strata maths runs here.
         con.execute("""CREATE OR REPLACE TABLE byval AS
             SELECT freq, count(*) AS queries, sum(freq) AS traffic,

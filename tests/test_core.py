@@ -9,7 +9,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "app"))
 import core  # noqa: E402
 
 tmp = pathlib.Path(tempfile.mkdtemp()) / "pop.csv"
-lines = ["query,frequency"] + [f"query {i},{max(1, 100000 // i)}" for i in range(1, 20001)] + ["x,5", "b07xyz1234,40"]
+lines = ["query,frequency"] + [f"query {i},{max(1, 100000 // i)}" for i in range(1, 20001)] + ["x,5", "b07xyz1234,40", "Clear Dildo,3"]
 tmp.write_text("\n".join(lines))
 
 src = {"path": str(tmp), "query_col": "query", "freq_col": "frequency", "exclude_junk": True}
@@ -20,8 +20,13 @@ recipe = {"source": src, "strata": {"cut_head": 1 / 3, "cut_torso": 2 / 3},
 assert core.inspect(duckdb.connect(), tmp) == {"columns": ["query", "frequency"], "query_col": "query", "freq_col": "frequency"}
 
 pop, st, s = core.run(recipe)
-assert pop.info["junk_queries"] == 1 and pop.info["unique_queries"] == 20001  # "x" dropped, product id kept
-assert sum(x["queries"] for x in st["strata"]) == 20001
+assert pop.info["junk_queries"] == 1 and pop.info["unique_queries"] == 20002  # "x" dropped, product id kept
+assert pop.info["adult_queries"] == 1 and not pop.info["adult_excluded"]  # adult filter is off by default
+assert sum(x["queries"] for x in st["strata"]) == 20002
+adult_pop = core.run({**recipe, "source": {**src, "exclude_adult": True}})[0]
+assert adult_pop.info["unique_queries"] == 20001 and adult_pop.info["adult_excluded"]
+assert adult_pop.con.sql("SELECT count(*) FROM pop WHERE query ILIKE '%dildo%'").fetchall()[0][0] == 0
+assert not any(r for r in core.run({**recipe, "source": {**src, "exclude_adult": True}, "sampling": {"method": "uniform", "size": 20000, "seed": 1}})[2]["rows"] if "dildo" in r["query"].lower())
 assert abs(sum(x["traffic_share"] for x in st["strata"]) - 1) < 1e-9
 
 # Stratified: exact quotas, reserves, bounds, determinism, seed sensitivity.
